@@ -5,7 +5,6 @@ import Link from "next/link";
 import { LogOut, ShoppingCart, User } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { useCart } from "@/components/CartProvider";
-import { WINE_BERRY } from "@/lib/nav";
 
 export default function AccountMenu() {
   const { user, loading, logout } = useAuth();
@@ -29,158 +28,59 @@ export default function AccountMenu() {
   }
 
   return (
-    <div ref={rootRef} className="relative hidden sm:block" style={{ zIndex: 1200 }}>
+    <div ref={rootRef} className="site-account-menu relative hidden sm:block">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        style={{
-          color: "#fff",
-          padding: 8,
-          background: "none",
-          border: "none",
-          cursor: "pointer",
-          display: "flex",
-          alignItems: "center",
-        }}
+        className="site-header-icon-btn"
         aria-label={user ? `Account, ${user.name}` : "Account"}
         aria-expanded={open}
       >
-        <User size={22} strokeWidth={1.5} />
+        <User size={20} strokeWidth={1.75} />
       </button>
 
-      {open && (
-        <div
-          style={{
-            position: "absolute",
-            right: 0,
-            top: "calc(100% + 8px)",
-            minWidth: 260,
-            background: "#fff",
-            borderRadius: 10,
-            boxShadow: "0 12px 40px rgba(0,0,0,0.18)",
-            border: "1px solid #e8e0d5",
-            zIndex: 1200,
-            overflow: "hidden",
-          }}
-        >
+      {open ? (
+        <div className="site-account-dropdown">
           {loading ? (
-            <p style={{ padding: "16px 18px", margin: 0, fontSize: 14, color: "#666" }}>
-              Loading…
-            </p>
+            <p className="site-account-loading">Loading…</p>
           ) : user ? (
             <>
-              <div style={{ padding: "16px 18px", borderBottom: "1px solid #eee" }}>
-                <div
-                  style={{
-                    fontSize: 11,
-                    color: WINE_BERRY,
-                    fontWeight: 700,
-                    letterSpacing: 1,
-                    textTransform: "uppercase",
-                    marginBottom: 6,
-                  }}
-                >
-                  Signed in
-                </div>
-                <div style={{ fontSize: 16, fontWeight: 700, color: "var(--navy)" }}>{user.name}</div>
-                <div style={{ fontSize: 14, color: "#666", marginTop: 4 }}>{user.email}</div>
-                <div style={{ fontSize: 13, color: "#888", marginTop: 2 }}>{user.phone}</div>
+              <div className="site-account-user">
+                <div className="site-account-eyebrow">Signed in</div>
+                <div className="site-account-name">{user.name}</div>
+                <div className="site-account-meta">{user.email}</div>
+                <div className="site-account-meta">{user.phone}</div>
               </div>
-              <Link
-                href="/cart"
-                onClick={() => setOpen(false)}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 10,
-                  padding: "12px 18px",
-                  textDecoration: "none",
-                  color: "#333",
-                  fontSize: 14,
-                }}
-              >
-                <ShoppingCart size={18} color={WINE_BERRY} />
+              <Link href="/cart" onClick={() => setOpen(false)} className="site-account-link">
+                <ShoppingCart size={18} />
                 My Cart
                 {count > 0 ? (
-                  <span
-                    style={{
-                      marginLeft: "auto",
-                      background: WINE_BERRY,
-                      color: "#fff",
-                      fontSize: 11,
-                      fontWeight: 700,
-                      padding: "2px 8px",
-                      borderRadius: 999,
-                    }}
-                  >
-                    {count > 99 ? "99+" : count}
-                  </span>
+                  <span className="site-account-count">{count > 99 ? "99+" : count}</span>
                 ) : null}
               </Link>
-              <Link
-                href="/account"
-                onClick={() => setOpen(false)}
-                style={{
-                  display: "block",
-                  padding: "12px 18px",
-                  textDecoration: "none",
-                  color: "#333",
-                  fontSize: 14,
-                  borderTop: "1px solid #f0f0f0",
-                }}
-              >
+              <Link href="/account" onClick={() => setOpen(false)} className="site-account-link">
                 Account details
               </Link>
-              <button
-                type="button"
-                onClick={() => void handleLogout()}
-                style={{
-                  width: "100%",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 8,
-                  padding: "12px 18px",
-                  border: "none",
-                  borderTop: "1px solid #f0f0f0",
-                  background: "#faf8f5",
-                  cursor: "pointer",
-                  fontSize: 14,
-                  color: WINE_BERRY,
-                  fontWeight: 600,
-                }}
-              >
+              <button type="button" onClick={() => void handleLogout()} className="site-account-logout">
                 <LogOut size={16} />
                 Sign out
               </button>
             </>
           ) : (
             <>
-              <div style={{ padding: "16px 18px", borderBottom: "1px solid #eee" }}>
-                <div style={{ fontSize: 15, fontWeight: 700, color: "var(--navy)" }}>Your account</div>
-                <p style={{ margin: "6px 0 0", fontSize: 13, color: "#666", lineHeight: 1.5 }}>
+              <div className="site-account-user">
+                <div className="site-account-name">Your account</div>
+                <p className="site-account-meta">
                   Sign in with your email or create a new account.
                 </p>
               </div>
-              <Link
-                href="/account"
-                onClick={() => setOpen(false)}
-                style={{
-                  display: "block",
-                  padding: "12px 18px",
-                  textDecoration: "none",
-                  color: "#fff",
-                  background: WINE_BERRY,
-                  fontSize: 14,
-                  fontWeight: 600,
-                  textAlign: "center",
-                }}
-              >
+              <Link href="/account" onClick={() => setOpen(false)} className="site-account-signin">
                 Sign in / Register
               </Link>
             </>
           )}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

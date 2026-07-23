@@ -1,99 +1,103 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
 import MainNav from "@/components/MainNav";
 
-const SCROLL_THRESHOLD = 12;
-const TOP_OFFSET = 64;
-
-/** Top bar (logo/search) collapses on scroll down; maroon menu stays pinned. */
+/** Floating capsule navbar — transparent over homepage hero, solid after scroll. */
 export default function SiteNavigation() {
-  const [headerVisible, setHeaderVisible] = useState(true);
-  const [headerHeight, setHeaderHeight] = useState(0);
-  const [mainNavHeight, setMainNavHeight] = useState(0);
-  const headerInnerRef = useRef<HTMLDivElement>(null);
-  const mainNavRef = useRef<HTMLDivElement>(null);
-  const lastScrollY = useRef(0);
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+  const [scrolled, setScrolled] = useState(false);
+  const [overHero, setOverHero] = useState(isHome);
+  const [navHeight, setNavHeight] = useState(0);
+  const shellRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function measure() {
-      if (headerInnerRef.current) setHeaderHeight(headerInnerRef.current.offsetHeight);
-      if (mainNavRef.current) setMainNavHeight(mainNavRef.current.offsetHeight);
+      if (shellRef.current) setNavHeight(shellRef.current.offsetHeight);
     }
 
     measure();
-
     const observer = new ResizeObserver(measure);
-    if (headerInnerRef.current) observer.observe(headerInnerRef.current);
-    if (mainNavRef.current) observer.observe(mainNavRef.current);
+    if (shellRef.current) observer.observe(shellRef.current);
     window.addEventListener("resize", measure);
 
     return () => {
       observer.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, []);
+  }, [overHero, isHome]);
 
   useEffect(() => {
-    lastScrollY.current = window.scrollY;
+    function updateNavState() {
+      const y = window.scrollY;
+      setScrolled(y > 10);
 
-    function onScroll() {
-      const currentY = window.scrollY;
-
-      if (currentY <= TOP_OFFSET) {
-        setHeaderVisible(true);
-        lastScrollY.current = currentY;
+      if (!isHome) {
+        setOverHero(false);
         return;
       }
 
-      const delta = currentY - lastScrollY.current;
-
-      if (delta > SCROLL_THRESHOLD) {
-        setHeaderVisible(false);
-        lastScrollY.current = currentY;
+      const hero = document.querySelector<HTMLElement>(".home-hero");
+      if (!hero) {
+        setOverHero(y < 120);
         return;
       }
 
-      if (delta < -SCROLL_THRESHOLD) {
-        setHeaderVisible(true);
-        lastScrollY.current = currentY;
-      }
+      const heroBottom = hero.getBoundingClientRect().bottom;
+      // Leave a little overlap so the blue bar appears as you exit the hero
+      setOverHero(heroBottom > 140);
     }
 
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    updateNavState();
+    window.addEventListener("scroll", updateNavState, { passive: true });
+    window.addEventListener("resize", updateNavState);
 
-  const totalHeight = headerHeight + mainNavHeight;
+    return () => {
+      window.removeEventListener("scroll", updateNavState);
+      window.removeEventListener("resize", updateNavState);
+    };
+  }, [isHome]);
+
+  // Reset when leaving homepage
+  useEffect(() => {
+    if (!isHome) setOverHero(false);
+    else setOverHero(true);
+  }, [isHome]);
+
+  const shellClass = [
+    "site-nav-shell",
+    isHome ? "is-home" : "",
+    overHero ? "is-over-hero" : "is-past-hero",
+    scrolled ? "is-scrolled" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  const fixedClass = [
+    "site-nav-fixed",
+    overHero ? "is-over-hero" : "is-past-hero",
+    scrolled && !overHero ? "is-scrolled" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <>
-      <div
-        style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: 1100,
-        }}
-      >
-        <div
-          style={{
-            overflow: "hidden",
-            maxHeight: headerVisible ? headerHeight || 9999 : 0,
-            transition: "max-height 0.32s ease",
-          }}
-        >
-          <div ref={headerInnerRef}>
-            <SiteHeader />
+      <div ref={shellRef} className={shellClass}>
+        <div className={fixedClass}>
+          <SiteHeader />
+          <div className="site-nav-menu-slot">
+            <MainNav />
           </div>
         </div>
-        <div ref={mainNavRef}>
-          <MainNav />
-        </div>
       </div>
-      <div aria-hidden style={{ height: totalHeight, flexShrink: 0 }} />
+      {/* On homepage, no spacer so the hero sits full-bleed under the transparent nav */}
+      {!isHome ? (
+        <div aria-hidden className="site-nav-spacer" style={{ height: navHeight }} />
+      ) : null}
     </>
   );
 }

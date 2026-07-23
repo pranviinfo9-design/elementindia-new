@@ -6,10 +6,10 @@ declare global {
 }
 
 const CLIENT_OPTIONS = {
-  maxPoolSize: 10,
-  serverSelectionTimeoutMS: 10000,
-  connectTimeoutMS: 10000,
-  socketTimeoutMS: 45000,
+  maxPoolSize: 5,
+  serverSelectionTimeoutMS: 3000,
+  connectTimeoutMS: 3000,
+  socketTimeoutMS: 10000,
 };
 
 export function isMongoConfigured() {

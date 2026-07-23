@@ -31,14 +31,7 @@ export default function PageHero({
 
   return (
     <section
-      style={{
-        position: "relative",
-        minHeight: "clamp(280px, 42vw, 420px)",
-        display: "flex",
-        alignItems: "flex-end",
-        overflow: "hidden",
-        background: "var(--navy)",
-      }}
+      className="site-hero"
       aria-label={`${title} — ${imageAlt}`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -52,46 +45,21 @@ export default function PageHero({
           const fallback = DEFAULT_IMAGE;
           if (src !== fallback) setSrc(fallback);
         }}
-        style={{
-          position: "absolute",
-          inset: 0,
-          width: "100%",
-          height: "100%",
-          objectFit: "cover",
-          objectPosition: "center",
-        }}
+        className="site-hero-bg"
       />
-      <div
-        aria-hidden
-        style={{
-          position: "absolute",
-          inset: 0,
-          background:
-            "linear-gradient(105deg, rgba(26,39,68,0.55) 0%, rgba(91,29,54,0.28) 55%, rgba(26,39,68,0.2) 100%)",
-        }}
-      />
-      <div
-        style={{
-          position: "relative",
-          zIndex: 1,
-          width: "100%",
-          maxWidth: 1300,
-          margin: "0 auto",
-          padding: "48px 20px 56px",
-        }}
-      >
+      <div aria-hidden className="site-hero-overlay" />
+
+      {/* Decorative corners — same cyber framing used on the homepage hero */}
+      <div className="home-hero-bracket home-hero-bracket-tl" aria-hidden />
+      <div className="home-hero-bracket home-hero-bracket-tr" aria-hidden />
+      <div className="home-hero-bracket home-hero-bracket-bl" aria-hidden />
+      <div className="home-hero-bracket home-hero-bracket-br" aria-hidden />
+      <div className="site-hero-inner">
         <motion.nav
           initial={reduce ? false : { opacity: 0, y: -10 }}
           animate={reduce ? undefined : { opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          style={{
-            fontSize: 13,
-            marginBottom: 14,
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 6,
-            alignItems: "center",
-          }}
+          className="site-hero-breadcrumb"
           aria-label="Breadcrumb"
         >
           {breadcrumbs.map((crumb, i) => (
@@ -100,23 +68,17 @@ export default function PageHero({
               style={{ display: "flex", alignItems: "center", gap: 6 }}
             >
               {i > 0 && (
-                <span style={{ color: "rgba(255,255,255,0.45)" }}>/</span>
+                <span className="site-hero-breadcrumb-sep">/</span>
               )}
               {crumb.href ? (
                 <Link
                   href={crumb.href}
-                  style={{
-                    color: "var(--gold)",
-                    textDecoration: "none",
-                    fontWeight: 500,
-                  }}
+                  className="site-hero-breadcrumb-link"
                 >
                   {crumb.label}
                 </Link>
               ) : (
-                <span style={{ color: "rgba(255,255,255,0.85)" }}>
-                  {crumb.label}
-                </span>
+                <span className="site-hero-breadcrumb-current">{crumb.label}</span>
               )}
             </span>
           ))}
@@ -126,16 +88,10 @@ export default function PageHero({
           initial={reduce ? false : { opacity: 0, y: 20 }}
           animate={reduce ? undefined : { opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-          style={{
-            fontFamily: "Montserrat, sans-serif",
-            fontSize: "clamp(30px, 5vw, 48px)",
-            fontWeight: 700,
-            color: "#fff",
-            lineHeight: 1.15,
-            marginBottom: subtitle ? 12 : 0,
-            maxWidth: 800,
-            textShadow: "0 2px 12px rgba(0,0,0,0.35)",
-          }}
+          className={[
+            "site-hero-title",
+            subtitle ? "site-hero-title--with-subtitle" : "site-hero-title--no-subtitle",
+          ].join(" ")}
         >
           {title}
         </motion.h1>
@@ -145,13 +101,7 @@ export default function PageHero({
             initial={reduce ? false : { opacity: 0, y: 14 }}
             animate={reduce ? undefined : { opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-            style={{
-              fontSize: "clamp(15px, 2vw, 18px)",
-              color: "rgba(255,255,255,0.92)",
-              maxWidth: 620,
-              lineHeight: 1.6,
-              textShadow: "0 1px 8px rgba(0,0,0,0.3)",
-            }}
+            className="site-hero-subtitle"
           >
             {subtitle}
           </motion.p>

@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --webpack",
+    "dev:turbo": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"
@@ -11,6 +12,7 @@
   "dependencies": {
     "cloudinary": "^2.10.0",
     "framer-motion": "^12.40.0",
+    "lenis": "^1.3.25",
     "lucide-react": "^1.16.0",
     "mongodb": "^6.21.0",
     "next": "16.2.6",

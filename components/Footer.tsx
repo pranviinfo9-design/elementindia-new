@@ -1,234 +1,201 @@
 "use client";
+
 import Link from "next/link";
-import { Phone, Mail, MapPin, ArrowRight } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { ChevronRight, Mail, MapPin, Phone, Send } from "lucide-react";
 import SocialIcons from "@/components/SocialIcons";
+import FooterCyberWatermark from "@/components/FooterCyberWatermark";
 import {
   BRAND_NAME,
-  BRAND_TAGLINE,
   LOGO_SRC,
   CONTACT_EMAIL,
-  PHONE_DISPLAY,
+  OFFICE_ADDRESS,
   PHONE_PRIMARY,
-  OFFICE_ADDRESS_LINES,
+  PHONE_SECONDARY,
 } from "@/lib/brand";
 
-const footerLinks = {
-  Services: [
-    { label: "Our Services", href: "/our-services" },
-    { label: "CCTV System", href: "/our-services/cctv-system" },
-    { label: "Access Control", href: "/our-services/access-control-system" },
-    { label: "Visitor Management", href: "/our-services/visitor-management" },
-  ],
-  Company: [
-    { label: "About Us", href: "/about-us" },
-    { label: "Industry", href: "/industry" },
-    { label: "Products", href: "/products" },
-    { label: "Brands", href: "/brands" },
-    { label: "Contact Us", href: "/contact-us" },
-  ],
-};
+const usefulLinks = [
+  { label: "Home", href: "/" },
+  { label: "About Us", href: "/about-us" },
+  { label: "Services", href: "/our-services" },
+  { label: "Contact", href: "/contact-us" },
+];
 
-const columnTitleStyle: React.CSSProperties = {
-  color: "#fff",
-  fontSize: 15,
-  fontWeight: 600,
-  marginBottom: 20,
-};
+const quickLinks = [
+  { label: "FAQ", href: "/#faq", hash: true },
+  { label: "Blog", href: "/blogs" },
+  { label: "Industry", href: "/industry" },
+  { label: "Brands", href: "/brands" },
+  { label: "Products", href: "/products" },
+  { label: "Shop", href: "/shop" },
+  { label: "Cart", href: "/cart" },
+  { label: "Account", href: "/account" },
+  { label: "Top Deals", href: "/top-deals" },
+];
+
+function FooterLink({
+  href,
+  label,
+  active,
+  hash,
+}: {
+  href: string;
+  label: string;
+  active?: boolean;
+  hash?: boolean;
+}) {
+  const className = active ? "is-active" : undefined;
+  const content: ReactNode = (
+    <>
+      <ChevronRight size={12} aria-hidden className="home-footer-chevron" />
+      {label}
+    </>
+  );
+
+  // Hash links must use <a> — Next.js Link can dispatch router actions too early with hashes
+  if (hash) {
+    return (
+      <a href={href} className={className}>
+        {content}
+      </a>
+    );
+  }
+
+  return (
+    <Link href={href} className={className} prefetch={false}>
+      {content}
+    </Link>
+  );
+}
 
 export default function Footer() {
+  const pathname = usePathname();
+  const [email, setEmail] = useState("");
+  const year = new Date().getFullYear();
+
+  function onSubscribe(e: FormEvent) {
+    e.preventDefault();
+    if (!email.trim()) return;
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=Newsletter%20Subscribe&body=Email:%20${encodeURIComponent(email)}`;
+  }
+
   return (
-    <footer style={{ background: "#1a1a1a", color: "#aaa" }}>
-      <div style={{ maxWidth: "1300px", margin: "0 auto", padding: "70px 20px 40px" }}>
-        <div
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
-          style={{ gap: 40, marginBottom: 50 }}
-        >
-          {/* Brand */}
-          <div>
-            <Link
-              href="/"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 12,
-                marginBottom: 20,
-                textDecoration: "none",
-              }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={LOGO_SRC}
-                alt={BRAND_NAME}
-                style={{ height: 48, width: "auto", objectFit: "contain" }}
-              />
-            </Link>
-            <p
-              style={{
-                fontSize: 14,
-                fontWeight: 700,
-                color: "#fff",
-                letterSpacing: 1,
-                textTransform: "uppercase",
-                marginBottom: 8,
-              }}
-            >
-              {BRAND_NAME}
-            </p>
-            <p style={{ fontSize: 13, color: "#888", marginBottom: 16 }}>
-              {BRAND_TAGLINE}
-            </p>
-            <p style={{ fontSize: 14, lineHeight: 1.8, marginBottom: 16 }}>
-              Mumbai-based specialists in security systems, access control, CCTV,
-              and IT infrastructure solutions across India.
-            </p>
-            <p
-              style={{
-                fontSize: 13,
-                fontWeight: 600,
-                color: "#fff",
-                marginBottom: 12,
-                letterSpacing: 0.5,
-              }}
-            >
-              Follow Us
-            </p>
-            <SocialIcons size={34} gap={8} />
+    <footer className="home-footer">
+      <FooterCyberWatermark />
+
+      <div className="home-footer-inner">
+        <div className="home-footer-main">
+          <div className="home-footer-left">
+            <div className="home-footer-brand">
+              <Link href="/" className="home-footer-logo" prefetch={false}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={LOGO_SRC} alt={BRAND_NAME} />
+                <span>{BRAND_NAME}</span>
+              </Link>
+              <p className="home-footer-desc">
+                Reliable CCTV solutions for homes and businesses, ensuring 24/7 safety with
+                advanced surveillance technology.
+              </p>
+              <SocialIcons size={36} gap={10} />
+            </div>
+
+            <div className="home-footer-links-row">
+              <div className="home-footer-useful">
+                <h4 className="home-footer-heading">Useful Links</h4>
+                <ul className="home-footer-links">
+                  {usefulLinks.map((link) => (
+                    <li key={link.href}>
+                      <FooterLink
+                        href={link.href}
+                        label={link.label}
+                        active={
+                          link.href === "/"
+                            ? pathname === "/"
+                            : pathname.startsWith(link.href)
+                        }
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="home-footer-quick">
+                <h4 className="home-footer-heading">Quick Links</h4>
+                <ul className="home-footer-quick-grid">
+                  {quickLinks.map((link) => (
+                    <li key={link.href}>
+                      <FooterLink
+                        href={link.href}
+                        label={link.label}
+                        hash={"hash" in link ? link.hash : false}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           </div>
 
-          {/* Services & Company link columns */}
-          {Object.entries(footerLinks).map(([title, links]) => (
-            <div key={title}>
-              <h4 style={columnTitleStyle}>{title}</h4>
-              <ul style={{ listStyle: "none" }}>
-                {links.map((link) => (
-                  <li key={link.href} style={{ marginBottom: 10 }}>
-                    <Link
-                      href={link.href}
-                      style={{
-                        color: "#888",
-                        textDecoration: "none",
-                        fontSize: 13,
-                        transition: "all 0.2s",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 6,
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.color = "#C4A574";
-                        e.currentTarget.style.paddingLeft = "6px";
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.color = "#888";
-                        e.currentTarget.style.paddingLeft = "0";
-                      }}
-                    >
-                      <ArrowRight size={10} style={{ flexShrink: 0 }} />
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <div className="home-footer-divider" aria-hidden />
 
-          {/* Contact details column */}
-          <div>
-            <h4 style={columnTitleStyle}>Contact Us</h4>
-            <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: 16 }}>
-              <li>
-                <a
-                  href={`tel:+91${PHONE_PRIMARY}`}
-                  className="flex items-start gap-3"
-                  style={{
-                    color: "#aaa",
-                    textDecoration: "none",
-                    fontSize: 13,
-                    lineHeight: 1.6,
-                    transition: "color 0.2s",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.color = "#fff";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.color = "#aaa";
-                  }}
-                >
-                  <Phone
-                    size={16}
-                    style={{ color: "var(--gold)", flexShrink: 0, marginTop: 2 }}
-                  />
-                  <span>{PHONE_DISPLAY}</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={`mailto:${CONTACT_EMAIL}`}
-                  className="flex items-start gap-3"
-                  style={{
-                    color: "#aaa",
-                    textDecoration: "none",
-                    fontSize: 13,
-                    lineHeight: 1.6,
-                    transition: "color 0.2s",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.color = "#fff";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.color = "#aaa";
-                  }}
-                >
-                  <Mail
-                    size={16}
-                    style={{ color: "var(--gold)", flexShrink: 0, marginTop: 2 }}
-                  />
-                  <span>{CONTACT_EMAIL}</span>
-                </a>
-              </li>
-              <li className="flex items-start gap-3" style={{ fontSize: 13, lineHeight: 1.7 }}>
-                <MapPin
-                  size={16}
-                  style={{ color: "var(--gold)", flexShrink: 0, marginTop: 2 }}
+          <div className="home-footer-right">
+            <div className="home-footer-subscribe-block">
+              <h4 className="home-footer-heading">Subscribe</h4>
+              <p className="home-footer-subscribe-text">Subscribe to our newsletter.</p>
+              <form className="home-footer-subscribe" onSubmit={onSubscribe}>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Enter your email"
+                  aria-label="Email for newsletter"
+                  required
                 />
-                <span>
-                  {OFFICE_ADDRESS_LINES.map((line) => (
-                    <span key={line} style={{ display: "block" }}>
-                      {line}
-                    </span>
-                  ))}
-                </span>
-              </li>
-            </ul>
-            <Link
-              href="/contact-us"
-              style={{
-                display: "inline-block",
-                marginTop: 22,
-                fontSize: 13,
-                fontWeight: 600,
-                color: "var(--gold)",
-                textDecoration: "none",
-              }}
-            >
-              Get in touch →
-            </Link>
+                <button type="submit" aria-label="Subscribe">
+                  <Send size={15} />
+                </button>
+              </form>
+            </div>
+
+            <div className="home-footer-contact-list">
+              <div className="home-footer-contact-item">
+                <MapPin size={18} className="home-footer-contact-icon" />
+                <div>
+                  <strong>Office Location</strong>
+                  <p>{OFFICE_ADDRESS}</p>
+                </div>
+              </div>
+
+              <div className="home-footer-contact-row">
+                <div className="home-footer-contact-item">
+                  <Phone size={18} className="home-footer-contact-icon" />
+                  <div>
+                    <strong>Call Center</strong>
+                    <p>
+                      <a href={`tel:${PHONE_PRIMARY}`}>+91 {PHONE_PRIMARY}</a>
+                      <br />
+                      <a href={`tel:${PHONE_SECONDARY}`}>+91 {PHONE_SECONDARY}</a>
+                    </p>
+                  </div>
+                </div>
+                <div className="home-footer-contact-item">
+                  <Mail size={18} className="home-footer-contact-icon" />
+                  <div>
+                    <strong>Email</strong>
+                    <p>
+                      <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div
-          style={{ borderTop: "1px solid #2d2d2d", paddingTop: 28 }}
-          className="flex flex-col md:flex-row items-center justify-between gap-4"
-        >
-          <p style={{ fontSize: 13, color: "#666" }}>
-            © {new Date().getFullYear()} {BRAND_NAME}. All rights reserved.
-          </p>
-          <p style={{ fontSize: 13, color: "#666" }}>
-            <a
-              href="https://www.elemenindia.com"
-              style={{ color: "#888", textDecoration: "none" }}
-            >
-              www.elemenindia.com
-            </a>
+        <div className="home-footer-bottom">
+          <p>
+            © Copyright {year} <span>{BRAND_NAME}</span> All Rights Reserved
           </p>
         </div>
       </div>

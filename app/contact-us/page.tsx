@@ -23,11 +23,8 @@ export default function ContactUsPage() {
 
       {/* Form + contact cards */}
       <section
-        style={{
-          maxWidth: 1200,
-          margin: "0 auto",
-          padding: "56px 20px 48px",
-        }}
+        className="site-content-section"
+        style={{ maxWidth: 1200, padding: "56px 20px 48px" }}
       >
         <ScrollReveal variant="fade-up">
           <div

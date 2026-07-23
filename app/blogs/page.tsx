@@ -23,7 +23,7 @@ export default async function BlogsPage() {
         imageSrc={pageImages.ourServices}
         imageAlt="Security and IT blog articles"
       />
-      <section style={{ maxWidth: 1300, margin: "0 auto", padding: "48px 20px 80px" }}>
+      <section className="site-content-section" style={{ maxWidth: 1300 }}>
         {posts.length === 0 ? (
           <ScrollReveal variant="fade-up">
             <p style={{ color: "var(--text-mid)", fontSize: 16, lineHeight: 1.8 }}>

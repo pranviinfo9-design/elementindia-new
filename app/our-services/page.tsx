@@ -24,7 +24,7 @@ export default function OurServicesPage() {
         imageSrc={pageImages.ourServices}
         imageAlt="Security and surveillance systems installation"
       />
-      <section style={{ maxWidth: 1100, margin: "0 auto", padding: "48px 20px 80px" }}>
+      <section className="site-content-section" style={{ maxWidth: 1100 }}>
         <ScrollReveal variant="fade-left">
           <p
             style={{

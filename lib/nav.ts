@@ -1,12 +1,12 @@
 import { industries, ourServices } from "@/lib/site-pages";
 
-/** Sticky nav uses wine berry; header uses navy + gold accent */
-export const NAVY = "#1a2744";
-export const NAVY_DARK = "#141e33";
+/** Nav palette — solid brand colors (no gradients in navbar) */
+export const NAVY = "#0f172a";
+export const NAVY_DARK = "#0b1220";
 export const WINE_BERRY = "#5B1D36";
 export const WINE_BERRY_DARK = "#451628";
 export const GOLD = "#C4A574";
-export const HEADER_BG = NAVY;
+export const HEADER_BG = "#ffffff";
 
 /** Default label for header search — product categories load dynamically in SiteHeader */
 export const SEARCH_ALL_CATEGORIES = "All Categories";

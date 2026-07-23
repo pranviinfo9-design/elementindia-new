@@ -22,7 +22,7 @@ export default function IndustryPage() {
         imageSrc={pageImages.industry}
         imageAlt="Commercial buildings and industry sectors"
       />
-      <section style={{ maxWidth: 1100, margin: "0 auto", padding: "48px 20px 80px" }}>
+      <section className="site-content-section" style={{ maxWidth: 1100 }}>
         <ScrollReveal variant="zoom-out">
           <p
             style={{

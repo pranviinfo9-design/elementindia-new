@@ -30,7 +30,7 @@ export default function ContentPage({
   imageAnimation = "zoom-in",
   contentAnimation = "fade-up",
   wrapContent = true,
-  contentMaxWidth = 960,
+  contentMaxWidth = 1320,
 }: ContentPageProps) {
   const inline = showInlineImage && image;
 
@@ -44,11 +44,12 @@ export default function ContentPage({
         imageAlt={heroImage.alt}
       />
       <section
-        style={{
-          maxWidth: contentMaxWidth,
-          margin: "0 auto",
-          padding: "48px 20px 80px",
-        }}
+        className={wrapContent ? "site-content-section" : undefined}
+        style={
+          wrapContent
+            ? { maxWidth: contentMaxWidth }
+            : { maxWidth: contentMaxWidth, margin: "0 auto", padding: "48px 20px 80px" }
+        }
       >
         {inline && (
           <ScrollReveal variant={imageAnimation} duration={0.7}>
