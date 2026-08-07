@@ -2,7 +2,12 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import type { CSSProperties, ReactNode } from "react";
-import { revealVariants, type RevealVariant } from "@/lib/motion-presets";
+import {
+  easeOutExpo,
+  revealVariants,
+  springSoft,
+  type RevealVariant,
+} from "@/lib/motion-presets";
 
 export type { RevealVariant };
 
@@ -24,7 +29,15 @@ const directionToVariant: Record<RevealDirection, RevealVariant> = {
   scale: "zoom-in",
 };
 
-const ease = [0.22, 1, 0.36, 1] as const;
+/**
+ * Trigger as soon as content enters the viewport (not after it is already
+ * sitting invisible on screen). Positive bottom margin expands the root.
+ */
+const VIEWPORT = {
+  once: true,
+  amount: 0.08 as const,
+  margin: "0px 0px 20% 0px" as const,
+};
 
 type ScrollRevealProps = {
   children: ReactNode;
@@ -36,6 +49,8 @@ type ScrollRevealProps = {
   className?: string;
   style?: CSSProperties;
   amount?: number;
+  /** Use spring physics for a softer, more premium feel */
+  spring?: boolean;
 };
 
 export default function ScrollReveal({
@@ -46,7 +61,8 @@ export default function ScrollReveal({
   duration = 0.65,
   className,
   style,
-  amount = 0.12,
+  amount = 0.08,
+  spring = false,
 }: ScrollRevealProps) {
   const reduce = useReducedMotion();
   const resolved = variant ?? (direction ? directionToVariant[direction] : "fade-up");
@@ -71,8 +87,12 @@ export default function ScrollReveal({
       }}
       initial={preset.hidden}
       whileInView={preset.visible}
-      viewport={{ once: true, amount, margin: "0px 0px -48px 0px" }}
-      transition={{ duration, delay, ease }}
+      viewport={{ ...VIEWPORT, amount }}
+      transition={
+        spring
+          ? { ...springSoft, delay }
+          : { duration, delay, ease: easeOutExpo }
+      }
     >
       {children}
     </motion.div>
@@ -92,7 +112,7 @@ export function ScrollStagger({
   className,
   style,
   stagger = 0.08,
-  delayChildren = 0,
+  delayChildren = 0.02,
 }: ScrollStaggerProps) {
   const reduce = useReducedMotion();
 
@@ -110,7 +130,7 @@ export function ScrollStagger({
       style={style}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.08, margin: "0px 0px -48px 0px" }}
+      viewport={VIEWPORT}
       variants={{
         hidden: {},
         visible: {
@@ -130,6 +150,7 @@ type ScrollStaggerItemProps = {
   variant?: RevealVariant;
   /** Legacy */
   direction?: RevealDirection;
+  spring?: boolean;
 };
 
 export function ScrollStaggerItem({
@@ -138,6 +159,7 @@ export function ScrollStaggerItem({
   style,
   variant,
   direction,
+  spring = true,
 }: ScrollStaggerItemProps) {
   const reduce = useReducedMotion();
   const resolved = variant ?? (direction ? directionToVariant[direction] : "fade-up");
@@ -159,7 +181,9 @@ export function ScrollStaggerItem({
         hidden: preset.hidden,
         visible: {
           ...preset.visible,
-          transition: { duration: 0.55, ease },
+          transition: spring
+            ? { ...springSoft }
+            : { duration: 0.55, ease: easeOutExpo },
         },
       }}
     >
@@ -167,4 +191,3 @@ export function ScrollStaggerItem({
     </motion.div>
   );
 }
-

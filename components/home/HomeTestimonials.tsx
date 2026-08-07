@@ -4,6 +4,7 @@ import { Star } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay } from "swiper/modules";
 import HomeSectionBadge from "@/components/home/HomeSectionBadge";
+import ScrollReveal from "@/components/motion/ScrollReveal";
 import { LOGO_SRC, BRAND_NAME } from "@/lib/brand";
 import { homeTestimonials, homeTestimonialsSection } from "@/lib/content/home-sections";
 import "swiper/css";
@@ -43,7 +44,7 @@ export default function HomeTestimonials() {
   return (
     <section className="home-section home-testimonials">
       <div style={{ maxWidth: 1320, margin: "0 auto", padding: "90px 24px 100px" }}>
-        <div className="home-testimonials-header">
+        <ScrollReveal variant="clip-up" spring className="home-testimonials-header">
           <div>
             <HomeSectionBadge label={homeTestimonialsSection.badge} />
             <h2 className="home-testimonials-title">
@@ -67,24 +68,26 @@ export default function HomeTestimonials() {
               <div className="home-testimonials-rating-count">{homeTestimonialsSection.reviewCount}</div>
             </div>
           </div>
-        </div>
+        </ScrollReveal>
 
-        <Swiper
-          modules={[Autoplay]}
-          spaceBetween={24}
-          slidesPerView={1}
-          autoplay={{ delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true }}
-          breakpoints={{
-            768: { slidesPerView: 1.2 },
-            1024: { slidesPerView: 2 },
-          }}
-        >
-          {homeTestimonials.map((review) => (
-            <SwiperSlide key={review.id}>
-              <TestimonialCard review={review} />
-            </SwiperSlide>
-          ))}
-        </Swiper>
+        <ScrollReveal variant="rise-scale" delay={0.1}>
+          <Swiper
+            modules={[Autoplay]}
+            spaceBetween={24}
+            slidesPerView={1}
+            autoplay={{ delay: 5000, disableOnInteraction: false, pauseOnMouseEnter: true }}
+            breakpoints={{
+              768: { slidesPerView: 1.2 },
+              1024: { slidesPerView: 2 },
+            }}
+          >
+            {homeTestimonials.map((review) => (
+              <SwiperSlide key={review.id}>
+                <TestimonialCard review={review} />
+              </SwiperSlide>
+            ))}
+          </Swiper>
+        </ScrollReveal>
       </div>
     </section>
   );

@@ -1,6 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
 import HomeSectionBadge from "@/components/home/HomeSectionBadge";
+import ScrollReveal, {
+  ScrollStagger,
+  ScrollStaggerItem,
+} from "@/components/motion/ScrollReveal";
 import { homeAboutSection } from "@/lib/content/home-sections";
 
 export default function HomeAbout() {
@@ -18,12 +24,12 @@ export default function HomeAbout() {
           alignItems: "center",
         }}
       >
-        <div className="home-about-image-main">
+        <ScrollReveal variant="slide-blur" spring className="home-about-image-main">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={homeAboutSection.mainImage} alt="Security camera installation" />
-        </div>
+        </ScrollReveal>
 
-        <div>
+        <ScrollReveal variant="clip-up" spring delay={0.1}>
           <HomeSectionBadge label={homeAboutSection.badge} />
 
           <h2
@@ -46,29 +52,30 @@ export default function HomeAbout() {
             {homeAboutSection.description}
           </p>
 
-          <ul style={{ listStyle: "none", marginBottom: 36 }}>
+          <ScrollStagger stagger={0.09} delayChildren={0.05} style={{ marginBottom: 36 }}>
             {homeAboutSection.checklist.map((item) => (
-              <li
-                key={item}
-                className="home-about-check-item"
-                style={{
-                  display: "flex",
-                  alignItems: "flex-start",
-                  gap: 14,
-                  padding: "18px 0",
-                  borderBottom: "1px solid var(--cam-border)",
-                  fontSize: 15,
-                  fontWeight: 600,
-                  color: "var(--cam-navy)",
-                }}
-              >
-                <span className="home-about-check-icon">
-                  <Check size={14} strokeWidth={3} />
-                </span>
-                {item}
-              </li>
+              <ScrollStaggerItem key={item} variant="fade-up">
+                <div
+                  className="home-about-check-item"
+                  style={{
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: 14,
+                    padding: "18px 0",
+                    borderBottom: "1px solid var(--cam-border)",
+                    fontSize: 15,
+                    fontWeight: 600,
+                    color: "var(--cam-navy)",
+                  }}
+                >
+                  <span className="home-about-check-icon">
+                    <Check size={14} strokeWidth={3} />
+                  </span>
+                  {item}
+                </div>
+              </ScrollStaggerItem>
             ))}
-          </ul>
+          </ScrollStagger>
 
           <div className="home-about-actions">
             <Link href={homeAboutSection.cta.href} className="home-btn-outline-pill">
@@ -85,7 +92,7 @@ export default function HomeAbout() {
               </span>
             </div>
           </div>
-        </div>
+        </ScrollReveal>
       </div>
     </section>
   );

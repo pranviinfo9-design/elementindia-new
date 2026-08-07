@@ -4,7 +4,6 @@ import { useState } from "react";
 import { brandCategories } from "@/lib/content/brands";
 import ScrollReveal from "@/components/motion/ScrollReveal";
 import { ScrollStagger, ScrollStaggerItem } from "@/components/motion/ScrollReveal";
-import { staggerVariantAt } from "@/lib/motion-presets";
 
 function BrandTile({ name, imageUrl }: { name: string; imageUrl: string }) {
   const [failed, setFailed] = useState(false);
@@ -70,7 +69,7 @@ export default function BrandsShowcase() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 48 }}>
       {brandCategories.map((category, catIndex) => (
-        <ScrollReveal key={category.id} variant={staggerVariantAt(catIndex)}>
+        <ScrollReveal key={category.id} variant={catIndex % 2 === 0 ? "slide-blur" : "rise-scale"} spring>
           <section>
             <h2
               style={{
@@ -102,7 +101,7 @@ export default function BrandsShowcase() {
               stagger={0.05}
             >
               {category.brands.map((brand) => (
-                <ScrollStaggerItem key={`${category.id}-${brand.name}`} variant="fade-up">
+                <ScrollStaggerItem key={`${category.id}-${brand.name}`} variant="soft-pop">
                   <BrandTile name={brand.name} imageUrl={brand.imageUrl} />
                 </ScrollStaggerItem>
               ))}

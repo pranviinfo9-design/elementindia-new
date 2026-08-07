@@ -11,27 +11,29 @@ export default function SiteHeader() {
   return (
     <header className="site-header">
       <div className="site-header-inner">
-        <Link href="/" className="site-header-logo" prefetch={false}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={LOGO_SRC} alt={BRAND_NAME} />
-        </Link>
+        <div className="site-header-left">
+          <Link href="/" className="site-header-logo" prefetch={false}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={LOGO_SRC} alt={BRAND_NAME} />
+          </Link>
 
-        {/* Native GET form avoids router.push before App Router is ready */}
-        <form className="site-header-search" action="/products" method="get">
-          <div className="site-header-search-box">
-            <input
-              type="search"
-              name="q"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search products..."
-              aria-label="Search products"
-            />
-            <button type="submit" aria-label="Search" className="site-header-search-btn">
-              <Search size={18} />
-            </button>
-          </div>
-        </form>
+          {/* Native GET form avoids router.push before App Router is ready */}
+          <form className="site-header-search" action="/products" method="get">
+            <div className="site-header-search-box">
+              <input
+                type="search"
+                name="q"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search products..."
+                aria-label="Search products"
+              />
+              <button type="submit" aria-label="Search" className="site-header-search-btn">
+                <Search size={18} />
+              </button>
+            </div>
+          </form>
+        </div>
 
         <div className="site-header-actions">
           <a href={`tel:${PHONE_PRIMARY}`} className="site-header-contact hidden lg:flex">

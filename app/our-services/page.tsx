@@ -2,7 +2,6 @@ import PageHero from "@/components/PageHero";
 import ContentCard from "@/components/ContentCard";
 import ScrollReveal from "@/components/motion/ScrollReveal";
 import { ScrollStagger, ScrollStaggerItem } from "@/components/motion/ScrollReveal";
-import { staggerVariantAt } from "@/lib/motion-presets";
 import { pageImages } from "@/lib/content/images";
 import { listPublicServices } from "@/lib/public-services";
 
@@ -14,6 +13,9 @@ export const metadata = {
 
 export default function OurServicesPage() {
   const services = listPublicServices();
+  const mid = Math.ceil(services.length / 2);
+  const rowOne = services.slice(0, mid);
+  const rowTwo = services.slice(mid);
 
   return (
     <main>
@@ -25,7 +27,7 @@ export default function OurServicesPage() {
         imageAlt="Security and surveillance systems installation"
       />
       <section className="site-content-section" style={{ maxWidth: 1100 }}>
-        <ScrollReveal variant="fade-left">
+        <ScrollReveal variant="clip-up" spring>
           <p
             style={{
               fontSize: 15,
@@ -39,23 +41,45 @@ export default function OurServicesPage() {
             your facility and compliance needs.
           </p>
         </ScrollReveal>
-        <ScrollStagger
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-          style={{ gap: 24 }}
-          stagger={0.07}
-        >
-          {services.map((service, i) => (
-            <ScrollStaggerItem key={service.slug} variant={staggerVariantAt(i)}>
-              <ContentCard
-                href={`/our-services/${service.slug}`}
-                title={service.title}
-                imageSrc={service.imageUrl}
-                imageAlt={service.title}
-                index={i + 1}
-              />
-            </ScrollStaggerItem>
-          ))}
-        </ScrollStagger>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+          <ScrollStagger
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+            style={{ gap: 24 }}
+            stagger={0.1}
+          >
+            {rowOne.map((service) => (
+              <ScrollStaggerItem key={service.slug} variant="fade-right">
+                <ContentCard
+                  href={`/our-services/${service.slug}`}
+                  title={service.title}
+                  imageSrc={service.imageUrl}
+                  imageAlt={service.title}
+                />
+              </ScrollStaggerItem>
+            ))}
+          </ScrollStagger>
+
+          {rowTwo.length > 0 ? (
+            <ScrollStagger
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+              style={{ gap: 24 }}
+              stagger={0.1}
+              delayChildren={0.06}
+            >
+              {rowTwo.map((service) => (
+                <ScrollStaggerItem key={service.slug} variant="fade-left">
+                  <ContentCard
+                    href={`/our-services/${service.slug}`}
+                    title={service.title}
+                    imageSrc={service.imageUrl}
+                    imageAlt={service.title}
+                  />
+                </ScrollStaggerItem>
+              ))}
+            </ScrollStagger>
+          ) : null}
+        </div>
       </section>
     </main>
   );

@@ -21,7 +21,7 @@ export default function Features() {
             <ScrollStaggerItem
               key={f.title}
               variant={
-                (["fade-up", "fade-left", "fade-right", "zoom-in"] as const)[i]
+                (["soft-pop", "fade-left", "fade-right", "rise-scale"] as const)[i]
               }
             >
             <div

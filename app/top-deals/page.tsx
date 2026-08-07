@@ -27,10 +27,10 @@ export default async function TopDealsPage() {
         imageSrc={pageImages.topDeals}
         imageAlt="CCTV and security special offers"
       />
-      <ScrollReveal variant="zoom-in">
+      <ScrollReveal variant="soft-pop" spring>
         <PromoBanner />
       </ScrollReveal>
-      <ScrollReveal variant="fade-up">
+      <ScrollReveal variant="rise-scale" spring delay={0.08}>
         <FeaturedProducts products={products} />
       </ScrollReveal>
     </main>

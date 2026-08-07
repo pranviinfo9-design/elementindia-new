@@ -1,6 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowUpRight, Camera, Lock } from "lucide-react";
 import HomeSectionBadge from "@/components/home/HomeSectionBadge";
+import ScrollReveal, {
+  ScrollStagger,
+  ScrollStaggerItem,
+} from "@/components/motion/ScrollReveal";
 import { homeSupportSection } from "@/lib/content/home-sections";
 
 const iconMap = {
@@ -12,7 +18,7 @@ export default function HomeSupport() {
   return (
     <section className="home-section home-support" style={{ background: "var(--cam-bg-soft)", padding: "90px 0 100px" }}>
       <div className="home-support-grid" style={{ maxWidth: 1320, margin: "0 auto", padding: "0 24px" }}>
-        <div>
+        <ScrollReveal variant="slide-blur" spring>
           <HomeSectionBadge label={homeSupportSection.badge} />
 
           <h2
@@ -33,26 +39,28 @@ export default function HomeSupport() {
             {homeSupportSection.description}
           </p>
 
-          <div className="home-support-features">
+          <ScrollStagger className="home-support-features" stagger={0.1} delayChildren={0.05}>
             {homeSupportSection.features.map((feature) => {
               const Icon = iconMap[feature.icon];
               return (
-                <article key={feature.title} className="home-support-feature">
-                  <div className="home-support-feature-icon">
-                    <Icon size={22} />
-                  </div>
-                  <div>
-                    <h3 style={{ fontSize: 17, fontWeight: 700, color: "var(--cam-navy)", marginBottom: 8 }}>
-                      {feature.title}
-                    </h3>
-                    <p style={{ fontSize: 14, lineHeight: 1.65, color: "var(--text-mid)" }}>
-                      {feature.description}
-                    </p>
-                  </div>
-                </article>
+                <ScrollStaggerItem key={feature.title} variant="soft-pop">
+                  <article className="home-support-feature">
+                    <div className="home-support-feature-icon">
+                      <Icon size={22} />
+                    </div>
+                    <div>
+                      <h3 style={{ fontSize: 17, fontWeight: 700, color: "var(--cam-navy)", marginBottom: 8 }}>
+                        {feature.title}
+                      </h3>
+                      <p style={{ fontSize: 14, lineHeight: 1.65, color: "var(--text-mid)" }}>
+                        {feature.description}
+                      </p>
+                    </div>
+                  </article>
+                </ScrollStaggerItem>
               );
             })}
-          </div>
+          </ScrollStagger>
 
           <Link href={homeSupportSection.cta.href} className="home-btn-outline-pill" style={{ marginTop: 32 }}>
             {homeSupportSection.cta.label}
@@ -60,15 +68,15 @@ export default function HomeSupport() {
               <ArrowUpRight size={16} />
             </span>
           </Link>
-        </div>
+        </ScrollReveal>
 
-        <div className="home-support-image-wrap">
+        <ScrollReveal variant="rise-scale" spring delay={0.12} className="home-support-image-wrap">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={homeSupportSection.image} alt="Security monitoring team" />
           <span className="home-support-image-arrow">
             <ArrowUpRight size={14} />
           </span>
-        </div>
+        </ScrollReveal>
       </div>
     </section>
   );

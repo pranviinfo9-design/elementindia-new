@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCart } from "@/components/CartProvider";
-import { ScrollStagger, ScrollStaggerItem } from "@/components/motion/ScrollReveal";
+import ScrollReveal, { ScrollStagger, ScrollStaggerItem } from "@/components/motion/ScrollReveal";
 import { catalogItemToProductCard } from "@/lib/map-product-card";
 import { formatProductPrice } from "@/lib/format-product-price";
 import { homeProductsSection } from "@/lib/content/home-sections";
@@ -19,14 +19,14 @@ export default function HomeProductGrid({ products }: Props) {
   return (
     <section className="home-section home-products" style={{ background: "var(--cam-bg-soft)", padding: "90px 0 100px" }}>
       <div style={{ maxWidth: 1320, margin: "0 auto", padding: "0 24px" }}>
-        <div className="home-products-header">
+        <ScrollReveal variant="clip-up" spring className="home-products-header">
           <h2 className="home-products-title">
             {homeProductsSection.titlePrefix}{" "}
             <span className="home-text-accent">{homeProductsSection.titleHighlight}</span>{" "}
             {homeProductsSection.titleSuffix}
           </h2>
           <p className="home-products-desc">{homeProductsSection.description}</p>
-        </div>
+        </ScrollReveal>
 
         {cards.length === 0 ? (
           <div className="home-products-empty">
@@ -46,7 +46,7 @@ export default function HomeProductGrid({ products }: Props) {
                 <ScrollStaggerItem
                   key={product.id}
                   className="home-products-grid-item"
-                  variant={i % 2 === 0 ? "fade-up" : "fade-right"}
+                  variant={(["rise-scale", "soft-pop", "slide-blur", "rotate-in"] as const)[i % 4]}
                 >
                   <article className="home-product-card home-animate-card">
                     <Link href={detailHref} className="home-product-media" aria-label={product.name}>

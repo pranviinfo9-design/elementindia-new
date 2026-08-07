@@ -25,7 +25,7 @@ export default function ContactAddressSection() {
       }}
     >
       <div style={{ maxWidth: 1200, margin: "0 auto" }}>
-        <ScrollReveal variant="fade-up">
+        <ScrollReveal variant="clip-up" spring>
           <article
             style={{
               background: "#fff",

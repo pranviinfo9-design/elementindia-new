@@ -21,7 +21,7 @@ export default function BrandsPage() {
       />
 
       <section className="site-content-section" style={{ maxWidth: 1100 }}>
-        <ScrollReveal variant="fade-up">
+        <ScrollReveal variant="clip-up" spring>
           <p
             style={{
               fontSize: 16,

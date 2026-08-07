@@ -24,7 +24,7 @@ export default function ElementsPage() {
         imageAlt="Elemen India technology and security solutions"
       />
 
-      <ScrollReveal variant="fade-right">
+      <ScrollReveal variant="slide-blur" spring>
         <section
           id="about"
           style={{ maxWidth: 1300, margin: "0 auto", padding: "60px 20px" }}
@@ -47,13 +47,13 @@ export default function ElementsPage() {
         </section>
       </ScrollReveal>
 
-      <ScrollReveal variant="skew-up">
+      <ScrollReveal variant="rise-scale" spring>
         <div id="blog">
           <Blog />
         </div>
       </ScrollReveal>
 
-      <ScrollReveal variant="blur-in">
+      <ScrollReveal variant="clip-up" spring>
         <section
           id="contact"
           style={{
@@ -117,7 +117,7 @@ export default function ElementsPage() {
         </section>
       </ScrollReveal>
 
-      <ScrollReveal variant="rotate-in">
+      <ScrollReveal variant="soft-pop" spring>
         <section id="account" style={{ scrollMarginTop: 120 }}>
           <Newsletter />
         </section>

@@ -56,7 +56,7 @@ export default async function ProductDetailPage({ params }: Props) {
           className="grid grid-cols-1 lg:grid-cols-2"
           style={{ gap: 40, alignItems: "start" }}
         >
-          <ScrollReveal variant="fade-right">
+          <ScrollReveal variant="slide-blur" spring>
             <div
               style={{
                 borderRadius: 12,
@@ -75,7 +75,7 @@ export default async function ProductDetailPage({ params }: Props) {
             </div>
           </ScrollReveal>
 
-          <ScrollReveal variant="fade-left" delay={0.08}>
+          <ScrollReveal variant="rise-scale" spring delay={0.08}>
             <ProductDetailActions product={product} />
           </ScrollReveal>
         </div>

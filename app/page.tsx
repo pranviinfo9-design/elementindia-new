@@ -11,7 +11,6 @@ import HomeFaq from "@/components/home/HomeFaq";
 import HomeTestimonials from "@/components/home/HomeTestimonials";
 import HomeStats from "@/components/home/HomeStats";
 import HomeLatestNews from "@/components/home/HomeLatestNews";
-import HomeAnimatedSection from "@/components/home/HomeAnimatedSection";
 import HomeSmoothScroll from "@/components/home/HomeSmoothScroll";
 import ScrollToTop from "@/components/home/ScrollToTop";
 import { listProducts } from "@/lib/server/catalog-store";
@@ -26,42 +25,18 @@ export default async function Home() {
     <HomeSmoothScroll>
       <main className="home-page">
         <HomeHero />
-        <HomeAnimatedSection variant="fade-up">
-          <HomeServices />
-        </HomeAnimatedSection>
-        <HomeAnimatedSection variant="fade-up" delay={0.05}>
-          <HomeFeatures />
-        </HomeAnimatedSection>
-        <HomeAnimatedSection variant="fade-right">
-          <HomeAbout />
-        </HomeAnimatedSection>
-        <HomeAnimatedSection variant="fade-up">
-          <HomeProductGrid products={products} />
-        </HomeAnimatedSection>
-        <HomeAnimatedSection variant="fade-left">
-          <HomePortfolio />
-        </HomeAnimatedSection>
-        <HomeAnimatedSection variant="fade-up">
-          <HomeSupport />
-        </HomeAnimatedSection>
-        <HomeAnimatedSection variant="fade-right">
-          <HomeCctvExperience />
-        </HomeAnimatedSection>
-        <HomeAnimatedSection variant="zoom-in">
-          <HomeWhyChoose />
-        </HomeAnimatedSection>
-        <HomeAnimatedSection variant="fade-up">
-          <HomeFaq />
-        </HomeAnimatedSection>
-        <HomeAnimatedSection variant="fade-up">
-          <HomeTestimonials />
-        </HomeAnimatedSection>
-        <HomeAnimatedSection variant="fade-up">
-          <HomeStats />
-        </HomeAnimatedSection>
-        <HomeAnimatedSection variant="fade-up">
-          <HomeLatestNews posts={blogs} />
-        </HomeAnimatedSection>
+        <HomeServices />
+        <HomeFeatures />
+        <HomeAbout />
+        <HomeProductGrid products={products} />
+        <HomePortfolio />
+        <HomeSupport />
+        <HomeCctvExperience />
+        <HomeWhyChoose />
+        <HomeFaq />
+        <HomeTestimonials />
+        <HomeStats />
+        <HomeLatestNews posts={blogs} />
         <ScrollToTop />
       </main>
     </HomeSmoothScroll>

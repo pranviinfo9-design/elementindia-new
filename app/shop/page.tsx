@@ -26,7 +26,7 @@ export default async function ShopPage() {
         imageSrc={pageImages.shop}
         imageAlt="Security and surveillance products"
       />
-      <ScrollReveal variant="fade-left">
+      <ScrollReveal variant="rise-scale" spring>
         <FeaturedProducts products={products} />
       </ScrollReveal>
     </main>

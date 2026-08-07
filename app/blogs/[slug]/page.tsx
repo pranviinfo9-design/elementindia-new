@@ -56,7 +56,7 @@ export default async function BlogDetailPage({ params }: Props) {
         imageAlt={post.title}
       />
       <article style={{ maxWidth: 860, margin: "0 auto", padding: "48px 20px 80px" }}>
-        <ScrollReveal variant="fade-up">
+        <ScrollReveal variant="clip-up" spring>
           <div
             style={{
               display: "flex",
@@ -86,6 +86,8 @@ export default async function BlogDetailPage({ params }: Props) {
             <span>·</span>
             <span>{formatReadTime(post.readTimeMinutes)}</span>
           </div>
+        </ScrollReveal>
+        <ScrollReveal variant="rise-scale" spring delay={0.08}>
           <div style={{ display: "grid", gap: 16 }}>{renderContent(post.content)}</div>
           <Link
             href="/blogs"

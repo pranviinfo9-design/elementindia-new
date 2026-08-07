@@ -27,8 +27,8 @@ export default function ContentPage({
   showInlineImage = false,
   image,
   children,
-  imageAnimation = "zoom-in",
-  contentAnimation = "fade-up",
+  imageAnimation = "slide-blur",
+  contentAnimation = "clip-up",
   wrapContent = true,
   contentMaxWidth = 1320,
 }: ContentPageProps) {
@@ -51,8 +51,8 @@ export default function ContentPage({
             : { maxWidth: contentMaxWidth, margin: "0 auto", padding: "48px 20px 80px" }
         }
       >
-        {inline && (
-          <ScrollReveal variant={imageAnimation} duration={0.7}>
+        {inline ? (
+          <ScrollReveal variant={imageAnimation} spring duration={0.7}>
             <PageImage
               src={image.src}
               alt={image.alt}
@@ -60,11 +60,12 @@ export default function ContentPage({
               priority
             />
           </ScrollReveal>
-        )}
+        ) : null}
         {wrapContent ? (
           <ScrollReveal
             variant={contentAnimation}
-            delay={inline ? 0.12 : 0}
+            spring
+            delay={inline ? 0.1 : 0}
             duration={0.65}
           >
             {children ?? (

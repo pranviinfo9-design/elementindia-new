@@ -1,5 +1,6 @@
 import PageHero from "@/components/PageHero";
 import ScrollReveal from "@/components/motion/ScrollReveal";
+import { ScrollStagger, ScrollStaggerItem } from "@/components/motion/ScrollReveal";
 import { pageImages } from "@/lib/content/images";
 import Link from "next/link";
 import { listPublicServices } from "@/lib/public-services";
@@ -25,18 +26,27 @@ export default function CategoriesPage() {
         imageAlt="Security solution categories"
       />
       <section style={{ padding: "40px 20px 10px", maxWidth: 1300, margin: "0 auto" }}>
-        <ScrollReveal variant="fade-up">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" style={{ gap: 16 }}>
-            {services.map((service) => (
+        <ScrollStagger
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+          style={{ gap: 16 }}
+          stagger={0.09}
+        >
+          {services.map((service, i) => (
+            <ScrollStaggerItem
+              key={service.slug}
+              variant={i % 2 === 0 ? "fade-right" : "fade-left"}
+            >
               <Link
-                key={service.slug}
                 href={`/our-services/${service.slug}`}
+                className="home-animate-card"
                 style={{
                   textDecoration: "none",
                   border: "1px solid var(--border)",
                   borderRadius: 12,
                   overflow: "hidden",
                   background: "#fff",
+                  display: "block",
+                  height: "100%",
                 }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -49,15 +59,17 @@ export default function CategoriesPage() {
                   <h3 style={{ margin: "0 0 8px", color: "var(--navy)", fontSize: 18 }}>
                     {service.title}
                   </h3>
-                  <p style={{ margin: 0, fontSize: 14, color: "var(--text-mid)" }}>{service.summary}</p>
+                  <p style={{ margin: 0, fontSize: 14, color: "var(--text-mid)" }}>
+                    {service.summary}
+                  </p>
                 </div>
               </Link>
-            ))}
-          </div>
-        </ScrollReveal>
+            </ScrollStaggerItem>
+          ))}
+        </ScrollStagger>
       </section>
       <section style={{ padding: "40px 20px 80px", maxWidth: 1300, margin: "0 auto" }}>
-        <ScrollReveal variant="fade-right">
+        <ScrollReveal variant="clip-up" spring>
           <p style={{ fontSize: 15, color: "var(--text-mid)", lineHeight: 1.8 }}>
             Explore our full range of security and IT solutions — organized by
             application so you can find the right system for your facility.
