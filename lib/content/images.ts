@@ -23,7 +23,7 @@ export const pageImages = {
 
 /** Local banners in /public/services — filenames must match exactly */
 const serviceBannerFiles: Record<string, string> = {
-  "access-control-system": "acces control.jpg",
+  "access-control-system": "/image.png",
   "door-interlocking-solution": "door locking.jpg",
   "time-attendance-management": "Time & Attendance Management.jpg",
   "canteen-management": "Canteen Management.jpg",
@@ -45,6 +45,7 @@ const serviceStockFallback: Record<string, string> = {
 };
 
 function publicServicePath(fileName: string) {
+  if (fileName.startsWith("/")) return fileName;
   return `/services/${encodeURIComponent(fileName)}`;
 }
 

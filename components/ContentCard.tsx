@@ -38,6 +38,7 @@ export default function ContentCard({
           src={imageSrc}
           alt={imageAlt}
           loading="lazy"
+          decoding="async"
           onError={(e) => {
             const img = e.currentTarget;
             if (!img.src.includes("/services/")) img.src = DEFAULT_IMAGE;
@@ -95,12 +96,6 @@ export default function ContentCard({
           Learn more →
         </span>
       </div>
-      <style>{`
-        a.content-card:hover {
-          transform: translateY(-4px);
-          box-shadow: 0 12px 32px rgba(26, 39, 68, 0.12);
-        }
-      `}</style>
     </Link>
   );
 }

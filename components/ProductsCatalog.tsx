@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import ProductCard from "@/components/ProductCard";
 import { catalogItemToProductCard } from "@/lib/map-product-card";
 import type { ProductCategoryItem, ProductItem } from "@/lib/catalog-types";
+import { fetchProductCategoriesClient } from "@/lib/client/product-categories-cache";
 import { productMatchesCategory } from "@/lib/product-category-match";
 
 type Props = {
@@ -50,10 +51,13 @@ export default function ProductsCatalog({
   );
 
   useEffect(() => {
-    void fetch("/api/product-categories", { cache: "no-store" })
-      .then((res) => res.json())
-      .then((data) => setCategories(data.categories || []))
-      .catch(() => setCategories([]));
+    let mounted = true;
+    void fetchProductCategoriesClient().then((list) => {
+      if (mounted) setCategories(list);
+    });
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   const filterTabs = useMemo(() => {

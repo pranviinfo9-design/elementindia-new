@@ -1,10 +1,14 @@
 import type { ProductCategoryItem } from "@/lib/catalog-types";
 import { slugify } from "@/lib/slugify";
+import { cached, invalidateCache } from "@/lib/server/cache";
 import { PRODUCT_CATEGORIES_COLLECTION, getDb, isMongoConfigured } from "@/lib/server/db/mongodb";
 import {
   toProductCategoryItem,
   type ProductCategoryDocument,
 } from "@/lib/server/db/product-category-schema";
+
+const CATEGORIES_CACHE_TTL_MS = 60_000;
+let defaultCategoriesEnsured: Promise<void> | null = null;
 
 const DEFAULT_CATEGORIES = [
   { name: "CCTV", slug: "cctv", description: "Surveillance cameras and recording systems." },
@@ -24,23 +28,31 @@ function fallbackCategories(): ProductCategoryItem[] {
 }
 
 async function ensureDefaultCategories() {
-  const db = await getDb();
-  const collection = db.collection<ProductCategoryDocument>(PRODUCT_CATEGORIES_COLLECTION);
-  const count = await collection.countDocuments();
-  if (count > 0) return;
+  if (!defaultCategoriesEnsured) {
+    defaultCategoriesEnsured = (async () => {
+      const db = await getDb();
+      const collection = db.collection<ProductCategoryDocument>(PRODUCT_CATEGORIES_COLLECTION);
+      const count = await collection.countDocuments();
+      if (count > 0) return;
 
-  const now = new Date();
-  await collection.insertMany(
-    DEFAULT_CATEGORIES.map((item, index) => ({
-      id: `pcat-${item.slug}`,
-      name: item.name,
-      slug: item.slug,
-      description: item.description,
-      sortOrder: index,
-      createdAt: now,
-      updatedAt: now,
-    })),
-  );
+      const now = new Date();
+      await collection.insertMany(
+        DEFAULT_CATEGORIES.map((item, index) => ({
+          id: `pcat-${item.slug}`,
+          name: item.name,
+          slug: item.slug,
+          description: item.description,
+          sortOrder: index,
+          createdAt: now,
+          updatedAt: now,
+        })),
+      );
+    })().catch((err) => {
+      defaultCategoriesEnsured = null;
+      throw err;
+    });
+  }
+  await defaultCategoriesEnsured;
 }
 
 async function uniqueSlug(base: string, excludeId?: string) {
@@ -68,28 +80,30 @@ async function collectionFindBySlug(db: Awaited<ReturnType<typeof getDb>>, slug:
 export async function listProductCategories() {
   if (!isMongoConfigured()) return fallbackCategories();
 
-  try {
-    await ensureDefaultCategories();
-    const db = await getDb();
-    const docs = await db
-      .collection<ProductCategoryDocument>(PRODUCT_CATEGORIES_COLLECTION)
-      .find({})
-      .sort({ sortOrder: 1, name: 1 })
-      .toArray();
+  return cached("product-categories:all", CATEGORIES_CACHE_TTL_MS, async () => {
+    try {
+      await ensureDefaultCategories();
+      const db = await getDb();
+      const docs = await db
+        .collection<ProductCategoryDocument>(PRODUCT_CATEGORIES_COLLECTION)
+        .find({})
+        .sort({ sortOrder: 1, name: 1 })
+        .toArray();
 
-    const seenSlugs = new Set<string>();
-    return docs
-      .map(toProductCategoryItem)
-      .filter((cat) => {
-        const slugKey = cat.slug.toLowerCase();
-        if (seenSlugs.has(slugKey)) return false;
-        seenSlugs.add(slugKey);
-        return true;
-      });
-  } catch (err) {
-    console.error("[categories] Failed to load product categories:", err);
-    return fallbackCategories();
-  }
+      const seenSlugs = new Set<string>();
+      return docs
+        .map(toProductCategoryItem)
+        .filter((cat) => {
+          const slugKey = cat.slug.toLowerCase();
+          if (seenSlugs.has(slugKey)) return false;
+          seenSlugs.add(slugKey);
+          return true;
+        });
+    } catch (err) {
+      console.error("[categories] Failed to load product categories:", err);
+      return fallbackCategories();
+    }
+  });
 }
 
 export async function getProductCategoryBySlug(slug: string) {
@@ -105,16 +119,18 @@ export async function getProductCategoryBySlug(slug: string) {
     };
   }
 
-  try {
-    await ensureDefaultCategories();
-    const db = await getDb();
-    const doc = await db.collection<ProductCategoryDocument>(PRODUCT_CATEGORIES_COLLECTION).findOne({ slug });
-    if (!doc) return null;
-    return toProductCategoryItem(doc);
-  } catch (err) {
-    console.error("[categories] Failed to load category:", err);
-    return null;
-  }
+  return cached(`product-categories:slug:${slug}`, CATEGORIES_CACHE_TTL_MS, async () => {
+    try {
+      await ensureDefaultCategories();
+      const db = await getDb();
+      const doc = await db.collection<ProductCategoryDocument>(PRODUCT_CATEGORIES_COLLECTION).findOne({ slug });
+      if (!doc) return null;
+      return toProductCategoryItem(doc);
+    } catch (err) {
+      console.error("[categories] Failed to load category:", err);
+      return null;
+    }
+  });
 }
 
 export async function getProductCategoryById(id: string) {
@@ -149,6 +165,7 @@ export async function createProductCategory(input: Omit<ProductCategoryItem, "id
     updatedAt: now,
   };
   await collection.insertOne(doc);
+  invalidateCache("product-categories:");
   return toProductCategoryItem(doc);
 }
 
@@ -178,6 +195,7 @@ export async function updateProductCategory(id: string, input: Omit<ProductCateg
     { returnDocument: "after" },
   );
   if (!result) return null;
+  invalidateCache("product-categories:");
   return toProductCategoryItem(result);
 }
 
@@ -185,5 +203,6 @@ export async function deleteProductCategory(id: string) {
   await ensureDefaultCategories();
   const db = await getDb();
   const result = await db.collection<ProductCategoryDocument>(PRODUCT_CATEGORIES_COLLECTION).deleteOne({ id });
+  invalidateCache("product-categories:");
   return result.deletedCount === 1;
 }

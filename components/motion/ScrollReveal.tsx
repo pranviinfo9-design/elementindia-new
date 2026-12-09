@@ -58,7 +58,7 @@ export default function ScrollReveal({
   variant,
   direction,
   delay = 0,
-  duration = 0.65,
+  duration = 0.4,
   className,
   style,
   amount = 0.08,
@@ -111,8 +111,8 @@ export function ScrollStagger({
   children,
   className,
   style,
-  stagger = 0.08,
-  delayChildren = 0.02,
+  stagger = 0.04,
+  delayChildren = 0,
 }: ScrollStaggerProps) {
   const reduce = useReducedMotion();
 

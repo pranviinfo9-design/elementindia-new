@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import type { ProductCategoryItem } from "@/lib/catalog-types";
+import { fetchProductCategoriesClient } from "@/lib/client/product-categories-cache";
 import { mainNavLinks, dropdownItems } from "@/lib/nav";
 
 export default function MainNav() {
@@ -14,20 +15,19 @@ export default function MainNav() {
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    void fetch("/api/product-categories", { cache: "no-store" })
-      .then((res) => res.json())
-      .then((data) => {
-        const categories = (data.categories || []) as ProductCategoryItem[];
-        setProductNavItems(
-          categories.map((cat) => ({
-            label: cat.name,
-            href: `/products/category/${cat.slug}`,
-          })),
-        );
-      })
-      .catch(() => {
-        setProductNavItems([]);
-      });
+    let active = true;
+    void fetchProductCategoriesClient().then((categories: ProductCategoryItem[]) => {
+      if (!active) return;
+      setProductNavItems(
+        categories.map((cat) => ({
+          label: cat.name,
+          href: `/products/category/${cat.slug}`,
+        })),
+      );
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const linkIsActive = (href: string, label: string) => {

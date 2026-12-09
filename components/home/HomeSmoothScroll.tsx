@@ -25,11 +25,11 @@ export default function HomeSmoothScroll({ children }: Props) {
     if (prefersReducedMotion) return;
 
     const instance = new Lenis({
-      duration: 1.35,
+      duration: 0.8,
       easing: (t) => Math.min(1, 1.001 - 2 ** (-10 * t)),
       smoothWheel: true,
-      wheelMultiplier: 0.85,
-      touchMultiplier: 1.1,
+      wheelMultiplier: 1.05,
+      touchMultiplier: 1.2,
     });
 
     document.documentElement.classList.add("lenis", "lenis-smooth");

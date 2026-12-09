@@ -1,23 +1,28 @@
 import type { ProductItem } from "@/lib/catalog-types";
+import { cached, invalidateCache } from "@/lib/server/cache";
 import { PRODUCTS_COLLECTION, getDb } from "@/lib/server/db/mongodb";
 import { toProductItem, type ProductDocument } from "@/lib/server/db/product-schema";
 import { ensureProductsMigrated, listProductsFromDb } from "@/lib/server/migrate-products";
 
+const PRODUCTS_CACHE_TTL_MS = 60_000;
+
 export async function listProducts() {
-  return listProductsFromDb();
+  return cached("products:all", PRODUCTS_CACHE_TTL_MS, listProductsFromDb);
 }
 
 export async function getProductById(id: string) {
-  try {
-    await ensureProductsMigrated();
-    const db = await getDb();
-    const doc = await db.collection<ProductDocument>(PRODUCTS_COLLECTION).findOne({ id });
-    if (!doc) return null;
-    return toProductItem(doc);
-  } catch (err) {
-    console.error("[products] Failed to load product:", err);
-    return null;
-  }
+  return cached(`products:id:${id}`, PRODUCTS_CACHE_TTL_MS, async () => {
+    try {
+      await ensureProductsMigrated();
+      const db = await getDb();
+      const doc = await db.collection<ProductDocument>(PRODUCTS_COLLECTION).findOne({ id });
+      if (!doc) return null;
+      return toProductItem(doc);
+    } catch (err) {
+      console.error("[products] Failed to load product:", err);
+      return null;
+    }
+  });
 }
 
 export async function createProduct(input: Omit<ProductItem, "id">) {
@@ -32,6 +37,7 @@ export async function createProduct(input: Omit<ProductItem, "id">) {
     updatedAt: now,
   };
   await db.collection<ProductDocument>(PRODUCTS_COLLECTION).insertOne(doc);
+  invalidateCache("products:");
   return toProductItem(doc);
 }
 
@@ -53,6 +59,7 @@ export async function updateProduct(id: string, input: Omit<ProductItem, "id">) 
     { returnDocument: "after" },
   );
   if (!result) return null;
+  invalidateCache("products:");
   return toProductItem(result);
 }
 
@@ -60,5 +67,6 @@ export async function deleteProduct(id: string) {
   await ensureProductsMigrated();
   const db = await getDb();
   const result = await db.collection<ProductDocument>(PRODUCTS_COLLECTION).deleteOne({ id });
+  invalidateCache("products:");
   return result.deletedCount === 1;
 }

@@ -1,7 +1,10 @@
 import type { BlogPost } from "@/lib/catalog-types";
+import { cached, invalidateCache } from "@/lib/server/cache";
 import { BLOGS_COLLECTION, getDb, isMongoConfigured } from "@/lib/server/db/mongodb";
 import { toBlogPost, type BlogDocument } from "@/lib/server/db/blog-schema";
 import { slugify } from "@/lib/slugify";
+
+const BLOGS_CACHE_TTL_MS = 60_000;
 
 async function uniqueSlug(base: string, excludeId?: string) {
   const db = await getDb();
@@ -34,40 +37,46 @@ export async function listBlogs() {
 export async function listPublishedBlogs(limit?: number) {
   if (!isMongoConfigured()) return [];
 
-  try {
-    const db = await getDb();
-    let cursor = db
-      .collection<BlogDocument>(BLOGS_COLLECTION)
-      .find({ published: true })
-      .sort({ publishedAt: -1 });
+  const cacheKey = `blogs:published:${limit ?? "all"}`;
+  return cached(cacheKey, BLOGS_CACHE_TTL_MS, async () => {
+    try {
+      const db = await getDb();
+      let cursor = db
+        .collection<BlogDocument>(BLOGS_COLLECTION)
+        .find({ published: true })
+        .sort({ publishedAt: -1 });
 
-    if (limit && limit > 0) {
-      cursor = cursor.limit(limit);
+      if (limit && limit > 0) {
+        cursor = cursor.limit(limit);
+      }
+
+      const docs = await cursor.toArray();
+      return docs.map(toBlogPost);
+    } catch (err) {
+      console.error("[blogs] Failed to load published blogs:", err);
+      return [];
     }
-
-    const docs = await cursor.toArray();
-    return docs.map(toBlogPost);
-  } catch (err) {
-    console.error("[blogs] Failed to load published blogs:", err);
-    return [];
-  }
+  });
 }
 
 export async function getBlogBySlug(slug: string, publishedOnly = false) {
   if (!isMongoConfigured()) return null;
 
-  try {
-    const db = await getDb();
-    const doc = await db.collection<BlogDocument>(BLOGS_COLLECTION).findOne({
-      slug,
-      ...(publishedOnly ? { published: true } : {}),
-    });
-    if (!doc) return null;
-    return toBlogPost(doc);
-  } catch (err) {
-    console.error("[blogs] Failed to load blog:", err);
-    return null;
-  }
+  const cacheKey = `blogs:slug:${slug}:${publishedOnly ? "pub" : "any"}`;
+  return cached(cacheKey, BLOGS_CACHE_TTL_MS, async () => {
+    try {
+      const db = await getDb();
+      const doc = await db.collection<BlogDocument>(BLOGS_COLLECTION).findOne({
+        slug,
+        ...(publishedOnly ? { published: true } : {}),
+      });
+      if (!doc) return null;
+      return toBlogPost(doc);
+    } catch (err) {
+      console.error("[blogs] Failed to load blog:", err);
+      return null;
+    }
+  });
 }
 
 export async function getBlogById(id: string) {
@@ -90,6 +99,7 @@ export async function createBlog(input: Omit<BlogPost, "id">) {
     updatedAt: now,
   };
   await db.collection<BlogDocument>(BLOGS_COLLECTION).insertOne(doc);
+  invalidateCache("blogs:");
   return toBlogPost(doc);
 }
 
@@ -108,11 +118,13 @@ export async function updateBlog(id: string, input: Omit<BlogPost, "id">) {
     { returnDocument: "after" },
   );
   if (!result) return null;
+  invalidateCache("blogs:");
   return toBlogPost(result);
 }
 
 export async function deleteBlog(id: string) {
   const db = await getDb();
   const result = await db.collection<BlogDocument>(BLOGS_COLLECTION).deleteOne({ id });
+  invalidateCache("blogs:");
   return result.deletedCount === 1;
 }
